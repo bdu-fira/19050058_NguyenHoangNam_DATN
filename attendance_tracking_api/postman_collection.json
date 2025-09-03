@@ -1,0 +1,212 @@
+{
+	"info": {
+		"_postman_id": "a8a0b6a3-f2d1-4d7a-8b8a-3e2e1c1d8c4a",
+		"name": "Attendance Tracking API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"authToken\", jsonData.token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"your_username\",\n    \"password\": \"your_password\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/login/",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"login",
+								""
+							]
+						},
+						"description": "Đăng nhập với username và password của một giảng viên (user) để lấy token xác thực."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Get IDs (Setup)",
+			"item": [
+				{
+					"name": "List BuoiHoc",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/buoihoc/",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"buoihoc",
+								""
+							]
+						},
+						"description": "Lấy danh sách các buổi học để có `buoi_hoc_id` cho các request khác. Hãy chọn một ID từ kết quả và cập nhật biến `buoi_hoc_id` của collection."
+					},
+					"response": []
+				},
+				{
+					"name": "List SinhVien",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/sinhvien/",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"sinhvien",
+								""
+							]
+						},
+						"description": "Lấy danh sách sinh viên để có `ma_sv` cho request điểm danh. Hãy chọn một mã từ kết quả và cập nhật biến `ma_sv` của collection."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Attendance Workflow",
+			"item": [
+				{
+					"name": "Generate Codes",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{authToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/buoihoc/{{buoi_hoc_id}}/generate-codes/",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"buoihoc",
+								"{{buoi_hoc_id}}",
+								"generate-codes",
+								""
+							]
+						},
+						"description": "Lấy 5 mã điểm danh cho 5 phút tiếp theo của một buổi học."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Attendance",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ma_sv\": \"{{ma_sv}}\",\n    \"code\": \"\", // Dán một trong các code được tạo từ request 'Generate Codes' vào đây}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/buoihoc/{{buoi_hoc_id}}/mark-attendance/",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"buoihoc",
+								"{{buoi_hoc_id}}",
+								"mark-attendance",
+								""
+							]
+						},
+						"description": "Gửi mã sinh viên và code đã lấy được để điểm danh."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://127.0.0.1:8000",
+			"type": "string"
+		},
+		{
+			"key": "authToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "buoi_hoc_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "ma_sv",
+			"value": "2001200001",
+			"type": "string"
+		}
+	]
+}

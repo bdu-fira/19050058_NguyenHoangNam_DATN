@@ -1,0 +1,4 @@
+Django==4.2.23
+djangorestframework~=3.16.0
+drf-nested-routers~=0.94.2
+faker~=37.4.2

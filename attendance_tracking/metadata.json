@@ -1,0 +1,9 @@
+{
+  "name": "V1.0 of điểm danh bằng QR",
+  "description": "An application to generate rapidly updating QR codes based on time and a static identifier, and to continuously scan QR codes, maintaining a history of scanned data.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "prompt": ""
+}
